@@ -77,10 +77,23 @@ function EmptyState() {
           <div style={{ fontSize: 18, fontWeight: 600, color: 'var(--text-primary)' }}>No orders yet</div>
           <div style={{ color: 'var(--text-secondary)', maxWidth: 320, lineHeight: 1.6 }}>
             {/* TODO: Write a helpful message for the user */}
-            Write a helpful message here explaining why there are no orders
-            and what the user can do next.
+            No orders are available right now. New customer orders will appear
+here automatically as they are created.
           </div>
           {/* TODO: Add a CTA button — e.g. "Create your first order" */}
+          <button
+  onClick={() => window.location.reload()}
+  style={{
+    padding: '10px 24px',
+    background: 'var(--accent)',
+    border: 'none',
+    borderRadius: 'var(--radius)',
+    fontWeight: 600,
+    cursor: 'pointer',
+  }}
+>
+  Refresh Orders
+</button>
         </div>
       </td>
     </tr>
@@ -223,23 +236,25 @@ export default function OrdersDashboard() {
                *  for all 4 UX states.
                * ═══════════════════════════════════════════════ */}
 
-              {/* 🔴 PLACEHOLDER — DELETE THIS ENTIRE BLOCK AND REPLACE IT */}
-              <tr>
-                <td colSpan={6} style={{ padding: 32 }}>
-                  <div style={{ background: 'var(--surface-2)', border: '1px dashed var(--border)', borderRadius: 8, padding: 24 }}>
-                    <p style={{ color: 'var(--accent)', fontWeight: 600, marginBottom: 8, fontFamily: 'var(--mono)', fontSize: 13 }}>
-                      🚧 TODO: Implement the 4 UX states here
-                    </p>
-                    <p style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 12 }}>
-                      Current raw data dump (replace with proper UI):
-                    </p>
-                    <pre style={{ color: 'var(--text-secondary)', fontSize: 11, fontFamily: 'var(--mono)', lineHeight: 1.6, overflowX: 'auto' }}>
-                      {JSON.stringify({ loading, error, ordersCount: orders.length }, null, 2)}
-                    </pre>
-                  </div>
-                </td>
-              </tr>
-              {/* 🔴 END OF PLACEHOLDER */}
+            {loading ? (
+  Array.from({ length: 8 }).map((_, index) => (
+    <SkeletonRow key={index} />
+  ))
+) : error ? (
+  <ErrorState
+    message={error}
+    onRetry={loadOrders}
+  />
+) : orders.length === 0 ? (
+  <EmptyState />
+) : (
+  orders.map(order => (
+    <OrderRow
+      key={order.id}
+      order={order}
+    />
+  ))
+)}
 
             </tbody>
           </table>
